@@ -45,7 +45,7 @@ class Component extends DCLogic {
     const defile = boite.top < -64;
     const enBas = defile && boite.bottom <= window.innerHeight + 8 && haut('#contact') < Infinity;
     const seuil = Math.min(window.innerHeight * 0.4, 320);
-    const ids = ['contact', 'questions', 'zone', 'tarifs', 'etapes', 'realisations', 'equipe', 'avis', 'services'];
+    const ids = ['contact', 'questions', 'zone', 'etapes', 'realisations', 'avis', 'services'];
     const section = !defile ? null : enBas ? 'contact' : ids.find((id) => haut('#' + id) <= seuil) ?? null;
     // La barre d'appel s'efface quand le grand bouton du contact est entièrement visible, et revient au pied de page.
     const appel = this.el.querySelector('#contact a[href^="tel:"]');
@@ -91,10 +91,10 @@ class Component extends DCLogic {
   communs() {
     const lang = this.langue();
     const { defile, section, menuOuvert, langueOuverte, copie, plis, auContact } = this.state;
-    const blocs = ['etapes', 'tarifs', 'zone', 'questions'];
+    const blocs = ['etapes', 'zone', 'questions'];
     const par = (ks, fn) => Object.fromEntries(ks.map((k) => [k, fn(k)]));
     const avec = this.props.contenu !== 'Sans emplacements';
-    const hex = /^#[0-9a-f]{6}$/i.test(this.props.couleur ?? '') ? this.props.couleur : '#ff7a1a';
+    const hex = /^#[0-9a-f]{6}$/i.test(this.props.couleur ?? '') ? this.props.couleur : '#e07b39';
     const rvb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     const lum = rvb.map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
     const clair = (lum + 0.05) / 0.0676 >= 1.05 / (lum + 0.05);
@@ -114,7 +114,7 @@ class Component extends DCLogic {
       code: lang, fr: lang === 'fr', nl: lang === 'nl', en: lang === 'en',
       fondu: this.state.fondu ? 'oui' : 'non',
       hauteurBarre: defile ? '56px' : '72px', ombre: defile ? '0 4px 16px rgba(10,37,64,0.16)' : 'none',
-      sur: Object.fromEntries(['services', 'realisations', 'tarifs', 'zone', 'questions', 'contact'].map((k) => [k, section === k])),
+      sur: Object.fromEntries(['services', 'realisations', 'zone', 'questions', 'contact'].map((k) => [k, section === k])),
       avec, sans: !avec,
       langueOuverte,
       basculeLangue: () => this.setState({ langueOuverte: !langueOuverte, menuOuvert: false }),
@@ -123,7 +123,7 @@ class Component extends DCLogic {
       setFR: () => this.choisir('fr'), setNL: () => this.choisir('nl'), setEN: () => this.choisir('en'),
       menuOuvert, menuFerme: !menuOuvert,
       basculeMenu: () => this.setState({ menuOuvert: !menuOuvert, langueOuverte: false }),
-      aller: par(['services', 'realisations', 'tarifs', 'zone', 'questions', 'contact'], (k) => () => this.setState({ menuOuvert: false, plis: { ...plis, [k]: true } })),
+      aller: par(['services', 'realisations', 'zone', 'questions', 'contact'], (k) => () => this.setState({ menuOuvert: false, plis: { ...plis, [k]: true } })),
       pli: par(blocs, (k) => (plis[k] ? 'oui' : 'non')), deplie: par(blocs, (k) => Boolean(plis[k])),
       plier: par(blocs, (k) => () => this.setState({ plis: { ...plis, [k]: !plis[k] } })),
       toucheMenu: (e) => { if (e.key === 'Escape' && menuOuvert) { this.setState({ menuOuvert: false }); const b = e.currentTarget.querySelector('.menu-bouton'); if (b) b.focus(); } },
@@ -161,7 +161,7 @@ class Component extends DCLogic {
       en: { nom: 'E.g. John Doe', tel: '04xx xx xx xx', adresse: 'E.g. 1000 Brussels, Street...', message: 'Briefly describe the situation...' }
     };
     return {
-      ...base, colonnes: avec ? 4 : 3, fondEtapes: avec ? 'var(--fond)' : 'var(--page)',
+      ...base, colonnes: avec ? 4 : 3,
       curseur: this.state.curseur, glisse: (e) => this.setState({ curseur: Number(e.target.value) }),
       alt: alt[lang] || alt.fr, ...(noms[lang] || noms.fr),
       plomberie: service === 'Plomberie', chauffage: service === 'Chauffage', debouchage: service === 'Débouchage',
